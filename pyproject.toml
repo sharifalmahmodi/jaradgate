@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jaradgate"
+version = "0.1.0"
+description = "Desert-locust breeding-surge gate and control team/pesticide allocation (offline, zero dependencies, Arabic sheet)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Sharif Ahmed Mohammed Musaed AL-MAHMODI" }]
+keywords = ["desert-locust", "locust-control", "early-warning", "allocation", "arabic", "food-security"]
+
+[project.scripts]
+jaradgate = "jaradgate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+jaradgate = ["data/*.json"]

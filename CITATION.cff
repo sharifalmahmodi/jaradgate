@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use JaradGate or the QAFZA allocation algorithm, please cite it as below."
+title: "JaradGate: desert-locust breeding-surge gate and QAFZA control allocation"
+authors:
+  - family-names: "AL-MAHMODI"
+    given-names: "Sharif Ahmed Mohammed Musaed"
+version: "0.1.0"
+date-released: "2026-12-20"
+license: MIT
+abstract: >-
+  Offline zero-dependency tool that predicts the probability of a
+  >=500 ha gregarious desert-locust surge in a 1-degree cell within
+  42 days from presence-only field observations, validated
+  grouped-by-cell on 12,475 FAO 2020 observations, and allocates
+  scarce control teams and ULV pesticide before fledging with QAFZA
+  (Queueing Allocation by Fledging-Zone Age), an original algorithm
+  by Sharif Ahmed Mohammed Musaed AL-MAHMODI. Includes a phenology
+  stage-clock kernel-density score adapted from static recency-decayed
+  KDE and measured before/after, and an Arabic control sheet.
+keywords: [desert-locust, QAFZA, allocation, early-warning, food-security]

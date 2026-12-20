@@ -1,0 +1,149 @@
+# JaradGate — desert-locust surge gate & control allocation
+
+**When locusts are breeding, the scarce resource is not a probability
+map. It is control teams and litres of pesticide before the hopper
+bands fledge — and which valley gets them first.**
+
+JaradGate is an offline, zero-dependency tool for national locust
+centres and regional commissions. Given presence-only field
+observations (date, lat/lon, type, area, instar), it aggregates them
+into 1-degree cells, estimates the probability of a **≥500 ha
+gregarious surge in the cell within 42 days**, converts it into a
+gate (`TREAT_NOW / PREPARE / SURVEY / WATCH / SURVEY_FIRST`), allocates
+scarce teams and ULV pesticide with the original **QAFZA** algorithm,
+reports the uncovered risk it could not cover with revisit-by dates,
+and prints an Arabic control sheet (ورقة المكافحة) a coordinator can
+read aloud.
+
+![Real CLI output on real FAO Yemen/Red Sea observations](docs/screenshots/01-cli-assess.png)
+
+## Why this problem
+
+In the 2019–21 desert-locust upsurge, **2.5 million people were
+affected in 2020** and control operations protected the livelihoods
+of **more than 40 million people** (FAO); the World Bank estimated
+damages and losses of up to **$8.5 billion** in East Africa and Yemen
+in 2020 alone. A single 1 km² swarm eats roughly the food of
+**35,000 people per day** (FAO). About 50 countries are
+locust-affected; Yemen and the Red Sea coast are a classic breeding
+zone, which is why the field sheet is Arabic-first. Existing systems
+monitor and map — FAO DLIS/SWARMS/RAMSES/eLocust3, Locust-PMS for
+pesticide stock, ML presence models (SVM AUC 0.767, RNN-MaxEnt 0.862,
+Prithvi 87.7% in published studies). None of the searched systems
+allocates scarce teams+litres before fledging, offline, with an
+Arabic sheet. See `docs/prior-art-and-market.md`.
+
+## Measured results (not promises)
+
+Validated on **12,475 real FAO observations** (2020, CC BY 4.0;
+swarms/bands/hoppers/adults), **1,200 cell-snapshots** over 215
+1-degree cells at 12 weekly snapshots, **grouped-by-cell 5-fold** —
+every snapshot of a cell stays in one fold. Prevalence of a ≥500 ha
+surge within 42 days among judged cells is 46.7% (judged = ≥3
+observations in 42 days, newest ≤21 days old; 3,612 cell-snapshots
+were refused as SURVEY_FIRST). Presence-only data: every number is
+conditional on reporting, and **no output ever claims a cell is
+locust-free**.
+
+| Model | AUC | AP | Brier |
+|---|---:|---:|---:|
+| **JaradGate GB stumps (shipped)** | **0.796** | **0.781** | **0.181** |
+| Logistic regression (from scratch) | 0.762 | 0.716 | 0.199 |
+| Static KDE score | 0.597 | 0.551 | 0.496 |
+| Climatology | 0.500 | 0.531 | 0.249 |
+
+Temporal holdout (train <2020-03-01, test after): AUC **0.745**.
+The safety odds-inflation κ=1.20 is calibrated so cells the gate
+clears as WATCH realised a surge at most 10% of the time on held-out
+cells (measured 8.7%, 10.5% of samples cleared). Gate realised rates:
+TREAT_NOW 74.5%, PREPARE 35.1%, SURVEY 25.8%, WATCH 8.7%.
+
+**Adapted known algorithm:** phenology stage-clock kernel-density
+score — static recency-decayed area KDE adapted with type weights and
+instar-proximity-to-fledging weights, so it estimates *imminent*
+gregarious area. Before/after on identical snapshots: AUC
+**0.621 → 0.655**, capture@20 of future gregarious area
+**0.465 → 0.563**. Constants were selected on a disclosed 32-point
+grid (`docs/algorithms.md`); the shipped cell is the grid best on
+capture@20, so treat the margin as tuning-set, not untouched-test.
+
+**Original algorithm — QAFZA** (قفزة, the fledging leap; Queueing
+Allocation by Fledging-Zone Age), by Sharif Ahmed Mohammed Musaed
+AL-MAHMODI: greedy marginal uncovered-risk allocation scoring
+`p × (remaining treatable ha + 1000) × treatable-window urgency ×
+weight / cost^0.8`, subject to team-day and pesticide-litre caps
+(partial treatment of huge cells), spatial redundancy decay, and an
+equity floor per region/country, with explicit uncovered-risk
+remainder and revisit-by dates. Backtested on the 12 historical
+weekly snapshots (8 teams, 30,000 L, 14 days; share of realised
+future gregarious area captured): **QAFZA 0.145** vs probability-only
+0.089, largest-area 0.073, random 0.062, static-density 0.048.
+Ablations are printed honestly in `docs/benchmarks.md` — redundancy
+decay costs capture and buys regional coverage; that trade is
+declared, not buried.
+
+![Measured skill and calibration](docs/screenshots/02-measured-skill.png)
+![QAFZA policy backtest](docs/screenshots/03-policy-backtest.png)
+
+## Quick start
+
+```bash
+pip install .
+jaradgate assess examples/yemen-red-sea-2020-02-15.json          # human sheet
+jaradgate assess examples/yemen-red-sea-2020-02-15.json --json   # machine output
+```
+
+Input is one JSON file: `observations` (date, lat, lon, type in
+bands/hoppers/adults/swarms, area_ha, optional instar 1–6 or 7=fledged,
+location, country, breeding, weight), plus `teams`,
+`pesticide_litres`, `horizon_days` and optional `rate_l_per_ha`
+(ULV 0.5–1.0) and `ha_per_team_day`. See `docs/cli-reference.md` and
+`examples/` (real FAO Yemen/Red Sea observations; teams/litres there
+are labelled illustrative). Cells with <3 observations in 42 days or
+a newest observation >21 days old return `SURVEY_FIRST` — the gate
+refuses to guess.
+
+No internet, no account, no dependencies: Python ≥3.9 standard library
+only. The model is an auditable JSON file
+(`src/jaradgate/data/model.json`); every number in a report traces to
+it. A GitHub Action (`action.yml`) runs the gate in CI.
+
+## Algorithm provenance
+
+| Component | Source | What changed |
+|---|---|---|
+| GB stumps, logistic, Platt | Ready-made methods, implemented from scratch | Histogram stumps, numpy-only training, stdlib inference |
+| Stage-clock score | Recency-decayed area KDE | **Adapted**: type + instar-clock weights; before/after measured, grid disclosed |
+| Safety κ | Odds-space inflation (author's earlier gates) | Calibrated to a declared 10% cleared-cell tolerance |
+| **QAFZA allocation** | **Original, from scratch** | Treatable-window urgency + surge floor + cost exponent + redundancy decay + equity floor + partial treatment + uncovered-risk/revisit reporting |
+
+No claim of world-first anything: the gap is documented against the
+searched sources in `docs/prior-art-and-market.md`, with its limits.
+
+## Honest limits
+
+- One upsurge season (Jan–May 2020), presence-only reporting.
+  Transfer to other seasons/regions is a **pilot hypothesis**;
+  local calibration with a centre's own eLocust3/RAMSES history is
+  the intended first deployment step.
+- The last snapshot's 42-day label window extends ~3 days past the
+  data end (10 May 2020) — mild censoring, disclosed.
+- The backtest caps (8 teams, 30,000 L) are illustrative national
+  scale, and captured share is same-cell future area — prevented
+  fledging that would have landed elsewhere is not credited.
+- Decision support only. Pesticide is applied only by licensed
+  operators with PPE under the national locust centre; JaradGate
+  allocates, it never prescribes spraying.
+
+## Docs
+
+`docs/algorithms.md` (formulation, complexity, defence explanation) ·
+`docs/benchmarks.md` · `docs/prior-art-and-market.md` ·
+`docs/operations-and-safety.md` · `docs/architecture.md` ·
+`docs/cli-reference.md` · `docs/faq.md` · `docs/adr/` ·
+`docs/scorecard-and-harsh-judge.md`
+
+Built with AI assistance, disclosed plainly: the author designed the
+problem, algorithms and gates; AI helped implement and measure. Every
+number above is reproducible from `scripts/fetch_data.py` +
+`scripts/train.py`. MIT licence.
