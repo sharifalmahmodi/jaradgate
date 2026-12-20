@@ -1,0 +1,178 @@
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+
+from jaradgate.allocate import gate_for, qafza_allocate, urgency  # noqa: E402
+from jaradgate.cli import assess  # noqa: E402
+from jaradgate.features import (FEATURES, cell_key, days_to_fledging,  # noqa: E402
+                                derive, kde_score)
+from jaradgate.model import load_model, predict_proba, safety_upper  # noqa: E402
+from jaradgate.report import render  # noqa: E402
+
+
+def obs(date, typ="bands", area=300.0, instar=4, lat=15.4, lon=43.4):
+    return {"date": date, "lat": lat, "lon": lon, "type": typ,
+            "area_ha": area, "instar": instar, "country": "YE",
+            "location": "Wadi Test", "breeding": True}
+
+
+def cell(cid, region="YE", p=0.8, treatable=1000.0, dtf=7.0, weight=1.0):
+    return {"cell": cid, "region": region, "p_surge": p, "p_gate": p,
+            "treatable_ha": treatable, "days_to_fledging": dtf,
+            "weight": weight}
+
+
+class TestFeatures(unittest.TestCase):
+    def test_cell_key(self):
+        self.assertEqual(cell_key(15.9, 43.1), (15, 43))
+        self.assertEqual(cell_key(-0.5, -0.5), (-1, -1))
+
+    def test_days_to_fledging_clock(self):
+        self.assertEqual(days_to_fledging(5), 6.0)
+        self.assertEqual(days_to_fledging(1), 30.0)
+        self.assertEqual(days_to_fledging(7), 0.0)
+        self.assertIsNone(days_to_fledging(None))
+
+    def test_derive_features_complete(self):
+        import datetime
+        o = [obs("2020-02-10"), obs("2020-02-12", "hoppers", 200, 3),
+             obs("2020-02-14", "adults", 100, None)]
+        feats, extras = derive(o, [], datetime.date(2020, 2, 15), 15.5, 43.5)
+        self.assertEqual(set(feats), set(FEATURES))
+        self.assertEqual(extras["greg_area_42"], 500.0)
+        self.assertEqual(extras["days_to_fledging"], 12.0)
+
+    def test_refusal_too_few_obs(self):
+        import datetime
+        with self.assertRaises(ValueError):
+            derive([obs("2020-02-14")], [], datetime.date(2020, 2, 15),
+                   15.5, 43.5)
+
+    def test_refusal_stale_obs(self):
+        import datetime
+        o = [obs("2020-01-05"), obs("2020-01-06"), obs("2020-01-07")]
+        with self.assertRaises(ValueError):
+            derive(o, [], datetime.date(2020, 2, 15), 15.5, 43.5)
+
+    def test_clock_weights_late_instar_higher(self):
+        import datetime
+        as_of = datetime.date(2020, 2, 15)
+        late = kde_score([obs("2020-02-14", instar=5)], as_of, clock=True)
+        early = kde_score([obs("2020-02-14", instar=1)], as_of, clock=True)
+        static = kde_score([obs("2020-02-14", instar=5)], as_of, clock=False)
+        self.assertGreater(late, early)
+        self.assertNotAlmostEqual(late, static)
+
+
+class TestModel(unittest.TestCase):
+    def test_model_loads_and_predicts_in_range(self):
+        model = load_model()
+        self.assertIn("stumps", model)
+        feats = {name: 0.0 for name in FEATURES}
+        p = predict_proba(feats, model)
+        self.assertTrue(0.0 < p < 1.0)
+
+    def test_safety_upper_inflates(self):
+        self.assertGreater(safety_upper(0.3), 0.3)
+        self.assertLess(safety_upper(0.99), 1.0)
+
+
+class TestQafza(unittest.TestCase):
+    def test_gate_thresholds(self):
+        self.assertEqual(gate_for(0.9), "TREAT_NOW")
+        self.assertEqual(gate_for(0.4), "PREPARE")
+        self.assertEqual(gate_for(0.2), "SURVEY")
+        self.assertEqual(gate_for(0.05), "WATCH")
+
+    def test_urgency_window_peaks_before_fledging(self):
+        self.assertGreater(urgency(7), urgency(0))
+        self.assertGreater(urgency(7), urgency(30))
+
+    def test_caps_respected(self):
+        cells = [cell((15, 43 + i), p=0.9 - i * 0.05, treatable=5000)
+                 for i in range(6)]
+        _, _, s = qafza_allocate(cells, teams=2, pesticide_litres=3000,
+                                 horizon_days=14)
+        self.assertLessEqual(s["litres_used"], 3000 + 1e-6)
+        self.assertLessEqual(s["team_days_used"], 28 + 1e-6)
+
+    def test_litre_cap_binds(self):
+        cells = [cell((15, 43), treatable=100000)]
+        _, jobs, s = qafza_allocate(cells, teams=100,
+                                    pesticide_litres=750, horizon_days=14)
+        self.assertAlmostEqual(s["litres_used"], 750.0, places=1)
+        self.assertAlmostEqual(jobs[0]["treated_ha"], 1000.0, places=1)
+
+    def test_partial_treatment_of_huge_cell(self):
+        cells = [cell((15, 43), treatable=50000)]
+        schedule, _, _ = qafza_allocate(cells, teams=1,
+                                        pesticide_litres=100000,
+                                        horizon_days=14)
+        self.assertEqual(len(schedule), 1)
+        self.assertLess(schedule[0]["treated_ha"], 50000)
+
+    def test_equity_floor_covers_regions(self):
+        cells = [cell((15, 43), region="YE", p=0.95),
+                 cell((16, 44), region="YE", p=0.94),
+                 cell((17, 45), region="ER", p=0.60)]
+        schedule, _, _ = qafza_allocate(cells, teams=10,
+                                        pesticide_litres=100000,
+                                        horizon_days=14)
+        self.assertEqual(schedule[0]["phase"], "equity")
+        regions = {a["region"] for a in schedule if a["phase"] == "equity"}
+        self.assertEqual(regions, {"YE", "ER"})
+
+    def test_redundancy_decay_spreads_allocation(self):
+        # Two identical neighbours + one identical far cell, caps for ~2:
+        # with decay the far cell should beat the second neighbour.
+        cells = [cell((15, 43), p=0.9), cell((15, 44), p=0.9),
+                 cell((20, 50), p=0.9)]
+        schedule, _, _ = qafza_allocate(
+            cells, teams=2, pesticide_litres=100000, horizon_days=14,
+            ha_per_team_day=80, equity=False)
+        chosen = [tuple(a["cell"]) for a in schedule]
+        self.assertIn((20, 50), chosen)
+
+    def test_uncovered_risk_and_revisit_reported(self):
+        cells = [cell((15, 43), p=0.9, treatable=100000, dtf=6),
+                 cell((18, 48), p=0.8, treatable=100000, dtf=12)]
+        _, _, s = qafza_allocate(cells, teams=1, pesticide_litres=750,
+                                 horizon_days=7, as_of="2020-02-15")
+        self.assertGreater(s["uncovered_risk_ha"], 0)
+        self.assertTrue(s["revisit"])
+        self.assertIn("revisit_by", s["revisit"][0])
+
+    def test_watch_cells_not_allocated(self):
+        cells = [cell((15, 43), p=0.05)]
+        schedule, _, _ = qafza_allocate(cells, teams=4,
+                                        pesticide_litres=8000,
+                                        horizon_days=14)
+        self.assertEqual(schedule, [])
+
+
+class TestCli(unittest.TestCase):
+    PAYLOAD = {"as_of": "2020-02-15", "teams": 2,
+               "pesticide_litres": 4000, "horizon_days": 14,
+               "observations": [
+                   obs("2020-02-10"), obs("2020-02-12", "hoppers", 500, 5),
+                   obs("2020-02-14", "bands", 800, 5),
+                   obs("2020-01-01", "adults", 50, None, 20.4, 50.4)]}
+
+    def test_assess_json_structure(self):
+        result = assess(self.PAYLOAD)
+        gates = {c["gate"] for c in result["cells"]}
+        self.assertIn("SURVEY_FIRST", gates)  # lone stale cell refused
+        json.dumps(result)  # serialisable
+        self.assertIn("uncovered_risk_ha", result["summary"])
+
+    def test_arabic_sheet_rendered(self):
+        text = render(assess(self.PAYLOAD))
+        self.assertIn("ورقة المكافحة", text)
+        self.assertIn("غياب المشاهدات لا يعني غياب الجراد", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
