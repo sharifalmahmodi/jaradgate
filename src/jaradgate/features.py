@@ -163,12 +163,16 @@ def derive(obs, neighbour_obs, as_of, lat_c, lon_c):
         "log_neighbour_greg_42": math.log1p(neigh_greg),
         "n_neighbour_obs_42": float(len(neigh)),
     }
-    # Fledging deadline from the most advanced recent hopper/band.
-    recent_instars = [int(o["instar"]) for o in win
-                      if o.get("instar") is not None
-                      and (as_of - parse_date(o["date"])).days <= 14]
-    if recent_instars:
-        dtf = min(days_to_fledging(i) for i in recent_instars)
+    # Fledging deadline from the most advanced recent hopper/band,
+    # aged by each observation's own age: an instar-5 band seen 14
+    # days ago has already fledged on this clock (0.2.0 fix; the
+    # un-aged form overestimated the deadline in 41.7% of judged
+    # 2020 cells by >=3 days — docs/fledging-clock.json).
+    recent = [(int(o["instar"]), (as_of - parse_date(o["date"])).days)
+              for o in win if o.get("instar") is not None
+              and (as_of - parse_date(o["date"])).days <= 14]
+    if recent:
+        dtf = min(max(0.0, days_to_fledging(i) - age) for i, age in recent)
     elif any(o["type"] == "swarms" for o in win):
         dtf = 0.0
     else:
