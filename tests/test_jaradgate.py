@@ -43,7 +43,19 @@ class TestFeatures(unittest.TestCase):
         feats, extras = derive(o, [], datetime.date(2020, 2, 15), 15.5, 43.5)
         self.assertEqual(set(feats), set(FEATURES))
         self.assertEqual(extras["greg_area_42"], 500.0)
-        self.assertEqual(extras["days_to_fledging"], 12.0)
+        self.assertEqual(extras["days_to_fledging"], 7.0)  # instar4 clock 12 - age 5
+
+    def test_fledging_deadline_ages_with_observation(self):
+        import datetime
+        # Instar-5 band seen 14 days ago: clock 6 - age 14 -> fledged.
+        o = [obs("2020-02-01", "bands", 300, 5), obs("2020-02-13"),
+             obs("2020-02-14", "adults", 100, None)]
+        _, extras = derive(o, [], datetime.date(2020, 2, 15), 15.5, 43.5)
+        self.assertEqual(extras["days_to_fledging"], 0.0)
+        # Same band seen yesterday keeps 5 days on the clock.
+        o[0] = obs("2020-02-14", "bands", 300, 5)
+        _, extras = derive(o, [], datetime.date(2020, 2, 15), 15.5, 43.5)
+        self.assertEqual(extras["days_to_fledging"], 5.0)
 
     def test_refusal_too_few_obs(self):
         import datetime
