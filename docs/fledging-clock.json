@@ -1,0 +1,12 @@
+{
+  "data": "FAO desert-locust observations 2020 (CC BY 4.0), 12 weekly snapshots, judged cells with a recent instar",
+  "judged_cells": 396,
+  "deadline_changed_share": 0.5076,
+  "overestimated_ge3d_share": 0.4167,
+  "already_fledged_share": 0.1061,
+  "mean_deadline_error_days": 3.09,
+  "max_deadline_error_days": 14.0,
+  "mean_abs_urgency_error": 0.1006,
+  "preregistered_bars": ">=5% overestimated >=3d OR >=2% already fledged OR mean urgency error >=0.02",
+  "verdict": "all bars tripped; age-adjusted deadline shipped in 0.2.0"
+}

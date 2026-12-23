@@ -22,7 +22,7 @@ Feed it exports from those systems.
 **Why does redundancy decay stay if it costs capture?** Because
 bands straddle cell borders and a team sweeping one cell partly
 covers its neighbours; the backtest prices the trade (capture
-0.166→0.145, hot-region coverage 0.51→0.54). It is switchable in
+0.146→0.142, hot-region coverage 0.49→0.50). It is switchable in
 code (`use_redundancy=False`) for centres that prefer pure capture.
 
 **What does deployment need?** A centre's own observation export,

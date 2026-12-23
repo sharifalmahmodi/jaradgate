@@ -25,7 +25,7 @@ safety regression.
   temporally, with a refusal mode. Second-season validation is the
   first roadmap item.
 - "Constants tuned on the backtest." Disclosed everywhere; grid and
-  rejected forms printed. Margins (QAFZA 0.145 vs prob-only 0.089)
+  rejected forms printed. Margins (QAFZA 0.142 vs prob-only 0.089)
   are large relative to the tuning degrees of freedom, but 12
   snapshots is small.
 - "Redundancy decay loses capture." Yes, priced: −0.021 capture,

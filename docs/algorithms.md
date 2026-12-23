@@ -94,13 +94,13 @@ trivially fast for national scale (hundreds of cells).
 
 ### Measured proof (12 weekly snapshots, 8 teams, 30,000 L, 14 days)
 
-Captured share of realised future gregarious area: **QAFZA 0.145**,
+Captured share of realised future gregarious area: **QAFZA 0.142**,
 probability-only 0.089, largest-area 0.073, random 0.062,
 static-density 0.048. Ablations: no urgency 0.112 (urgency earns its
-place), no equity 0.137 with hot-region coverage 0.52 vs 0.54
-(equity helps both here), no redundancy 0.166 but coverage 0.51
-(redundancy trades capture for spread — declared), no litre cap
-0.115 (the cap term in the score improves choices even before it
+place), no equity 0.144 with hot-region coverage 0.48 vs 0.50
+(equity costs a little capture, buys spread), no redundancy 0.146
+but coverage 0.49 vs 0.50 (same declared trade), no litre cap
+0.079 (the cap term in the score improves choices even before it
 binds). Constants (1000 ha, 0.8, window, 10% equity) were selected
 on this backtest; 12 snapshots is a small sample and margins should
 be re-measured per region/season. Rejected forms, measured worse:
@@ -118,7 +118,7 @@ just before fledging, because after that the target flies — prices
 both scarce resources, discounts neighbours a team will partly cover
 anyway, guarantees every region its best cell first, treats huge
 cells partially instead of skipping them, and prints the uncovered
-remainder in Arabic. On the 2020 upsurge snapshots it captured 0.145
+remainder in Arabic. On the 2020 upsurge snapshots it captured 0.142
 of realised future gregarious area against 0.089 for
 probability-only ranking under identical caps."
 

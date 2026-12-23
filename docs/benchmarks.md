@@ -48,19 +48,22 @@ of realised future gregarious area / hot-region coverage:
 
 | Policy | Captured | Coverage | Mean cells |
 |---|---:|---:|---:|
-| **QAFZA** | **0.145** | 0.54 | 8.3 |
-| QAFZA no redundancy | 0.166 | 0.51 | 9.6 |
-| QAFZA no equity | 0.137 | 0.52 | 8.3 |
+| **QAFZA** | **0.142** | 0.50 | 9.3 |
+| QAFZA no redundancy | 0.146 | 0.49 | 9.3 |
+| QAFZA no equity | 0.144 | 0.48 | 9.6 |
 | QAFZA no urgency | 0.112 | 0.50 | 9.1 |
-| QAFZA no litre cap | 0.115 | 0.49 | 5.3 |
+| QAFZA no litre cap | 0.079 | 0.49 | 5.1 |
 | Probability-only | 0.089 | 0.16 | 2.0 |
 | Largest-area | 0.073 | 0.11 | 1.2 |
 | Random (50 seeds) | 0.062 | — | — |
 | Static-density | 0.048 | 0.11 | 1.3 |
 
-Honest reads: redundancy decay costs 0.021 capture and buys 0.03
-coverage — kept as a declared spread preference, switchable.
+Honest reads (0.2.0, age-adjusted fledging clock; 0.1.0 QAFZA was
+0.145 with the un-aged deadline): redundancy decay costs 0.004
+capture and buys 0.01 coverage; the equity floor costs 0.002 capture
+and buys 0.02 coverage — both kept as declared spread preferences,
+switchable.
 Probability/largest-area policies choose few huge cells and strand
 regions (coverage 0.11–0.16). Captured share is same-cell future
 area; prevented fledging landing elsewhere is not credited, which
-penalises urgency — it still earns +0.033.
+penalises urgency — it still earns +0.029.
