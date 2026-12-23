@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-12-24
+- Fledging deadline is now age-adjusted: each recent instar
+  observation contributes max(0, clock(instar) - age) instead of the
+  un-aged clock value. Pre-registered benchmark on FAO 2020 snapshots
+  (396 judged cells): deadline changed 50.8%, overestimated >=3d in
+  41.7%, already fledged 10.6%, mean urgency error 0.101
+  (scripts/fledging_benchmark.py, docs/fledging-clock.json).
+- QAFZA backtest re-run under the corrected clock: captured share
+  0.142 (0.1.0: 0.145), equity/redundancy trades re-printed honestly.
+  Model coefficients unchanged (features untouched).
+
 ## 0.1.0 — 2026-12-20
 - First release. Surge-probability model (GB stumps from scratch)
   trained on 12,475 FAO 2020 desert-locust observations / 1,200

@@ -76,7 +76,7 @@ weight / cost^0.8`, subject to team-day and pesticide-litre caps
 equity floor per region/country, with explicit uncovered-risk
 remainder and revisit-by dates. Backtested on the 12 historical
 weekly snapshots (8 teams, 30,000 L, 14 days; share of realised
-future gregarious area captured): **QAFZA 0.145** vs probability-only
+future gregarious area captured): **QAFZA 0.142** vs probability-only
 0.089, largest-area 0.073, random 0.062, static-density 0.048.
 Ablations are printed honestly in `docs/benchmarks.md` — redundancy
 decay costs capture and buys regional coverage; that trade is
@@ -84,6 +84,23 @@ declared, not buried.
 
 ![Measured skill and calibration](docs/screenshots/02-measured-skill.png)
 ![QAFZA policy backtest](docs/screenshots/03-policy-backtest.png)
+
+## 0.2.0 — the fledging clock now ages
+
+The fledging deadline was computed from the most advanced instar seen
+in the last 14 days **without subtracting that observation's age** —
+an instar-5 band seen 14 days ago was reported as fledging in 6 days
+although the clock says it already fledged. Pre-registered, then
+measured on the real FAO 2020 snapshots (396 judged cells):
+deadline changed in **50.8%** of cells, overestimated by ≥3 days in
+**41.7%**, already fledged in **10.6%**, mean error 3.09 days, mean
+urgency error 0.101 (`scripts/fledging_benchmark.py`,
+`docs/fledging-clock.json`). The deadline is now age-adjusted;
+QAFZA's backtest under the corrected clock is 0.142 (was 0.145 with
+the flattering un-aged deadline) — still ahead of every baseline,
+printed honestly.
+
+![Fledging-clock age benchmark](docs/screenshots/04-fledging-clock.png)
 
 ## Quick start
 
