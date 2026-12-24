@@ -1,0 +1,586 @@
+{
+  "data": "declared synthetic grid (21 invalid inputs, 2-cell base; see scripts/input_contract_benchmark.py)",
+  "preregistered_bars": "ship fix if >=1 silently accepted OR >=1 internally inconsistent OR >=1 silent empty plan on 0.2.0",
+  "bars_tripped_on_0_2_0": {
+    "bar1_silently_accepted_ge1": true,
+    "bar2_inconsistent_ge1": true,
+    "bar3_silent_empty_ge1": true
+  },
+  "legacy_0_2_0": {
+    "controls": {
+      "valid base": {
+        "cells_allocated": 2,
+        "inconsistent": false,
+        "litres_used": 1350.0,
+        "outcome": "accepted",
+        "schedule_litres": 1350.0,
+        "schedule_rows": 2,
+        "schedule_treated_ha": 1800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "zero horizon": {
+        "cells_allocated": 0,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0,
+        "schedule_rows": 0,
+        "schedule_treated_ha": 0,
+        "silent_empty_plan": true,
+        "treated_ha": 0.0,
+        "uncovered_risk_ha": 1360.0
+      },
+      "zero litres": {
+        "cells_allocated": 0,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0,
+        "schedule_rows": 0,
+        "schedule_treated_ha": 0,
+        "silent_empty_plan": true,
+        "treated_ha": 0.0,
+        "uncovered_risk_ha": 1360.0
+      },
+      "zero teams": {
+        "cells_allocated": 0,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0,
+        "schedule_rows": 0,
+        "schedule_treated_ha": 0,
+        "silent_empty_plan": true,
+        "treated_ha": 0.0,
+        "uncovered_risk_ha": 1360.0
+      }
+    },
+    "inconsistent_cases": [
+      "rate_l_per_ha=-0.75",
+      "pesticide_litres=inf",
+      "p_surge=1.5",
+      "p_surge=-0.2 (p_gate=0.8)",
+      "duplicate cell ids"
+    ],
+    "invalid_cases": {
+      "cell=(NaN,43)": {
+        "cells_allocated": 1,
+        "inconsistent": false,
+        "litres_used": 750.0,
+        "outcome": "accepted",
+        "schedule_litres": 750.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 1000.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1000.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "days_to_fledging=NaN": {
+        "cells_allocated": 1,
+        "inconsistent": false,
+        "litres_used": 750.0,
+        "outcome": "accepted",
+        "schedule_litres": 750.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 1000.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1000.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "duplicate cell ids": {
+        "cells_allocated": 1,
+        "inconsistent": true,
+        "litres_used": 1500.0,
+        "outcome": "accepted",
+        "schedule_litres": 750.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 1000.0,
+        "silent_empty_plan": false,
+        "treated_ha": 2000.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "equity_share=1.5": {
+        "cells_allocated": 2,
+        "inconsistent": false,
+        "litres_used": 1350.0,
+        "outcome": "accepted",
+        "schedule_litres": 1350.0,
+        "schedule_rows": 2,
+        "schedule_treated_ha": 1800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "ha_per_team_day=-80": {
+        "cells_allocated": 0,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0,
+        "schedule_rows": 0,
+        "schedule_treated_ha": 0,
+        "silent_empty_plan": true,
+        "treated_ha": 0.0,
+        "uncovered_risk_ha": 1360.0
+      },
+      "ha_per_team_day=0": {
+        "cells_allocated": 0,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0,
+        "schedule_rows": 0,
+        "schedule_treated_ha": 0,
+        "silent_empty_plan": true,
+        "treated_ha": 0.0,
+        "uncovered_risk_ha": 1360.0
+      },
+      "horizon_days=-14": {
+        "cells_allocated": 0,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0,
+        "schedule_rows": 0,
+        "schedule_treated_ha": 0,
+        "silent_empty_plan": true,
+        "treated_ha": 0.0,
+        "uncovered_risk_ha": 1360.0
+      },
+      "p_gate=2.0": {
+        "cells_allocated": 1,
+        "inconsistent": false,
+        "litres_used": 750.0,
+        "outcome": "accepted",
+        "schedule_litres": 750.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 1000.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1000.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "p_surge=-0.2 (p_gate=0.8)": {
+        "cells_allocated": 1,
+        "inconsistent": true,
+        "litres_used": 75.0,
+        "outcome": "accepted",
+        "schedule_litres": 75.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 100.0,
+        "silent_empty_plan": false,
+        "treated_ha": 100.0,
+        "uncovered_risk_ha": -180.0
+      },
+      "p_surge=1.5": {
+        "cells_allocated": 1,
+        "inconsistent": true,
+        "litres_used": 75.0,
+        "outcome": "accepted",
+        "schedule_litres": 75.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 100.0,
+        "silent_empty_plan": false,
+        "treated_ha": 100.0,
+        "uncovered_risk_ha": 1350.0
+      },
+      "p_surge=NaN": {
+        "cells_allocated": 1,
+        "inconsistent": false,
+        "litres_used": 600.0,
+        "outcome": "accepted",
+        "schedule_litres": 600.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "pesticide_litres=-8000": {
+        "cells_allocated": 0,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0,
+        "schedule_rows": 0,
+        "schedule_treated_ha": 0,
+        "silent_empty_plan": true,
+        "treated_ha": 0.0,
+        "uncovered_risk_ha": 1360.0
+      },
+      "pesticide_litres=inf": {
+        "cells_allocated": 2,
+        "inconsistent": true,
+        "litres_used": "nan",
+        "outcome": "accepted",
+        "schedule_litres": 1350.0,
+        "schedule_rows": 2,
+        "schedule_treated_ha": 1800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "rate_l_per_ha=-0.75": {
+        "cells_allocated": 2,
+        "inconsistent": true,
+        "litres_used": -1350.0,
+        "outcome": "accepted",
+        "schedule_litres": -1350.0,
+        "schedule_rows": 2,
+        "schedule_treated_ha": 1800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "rate_l_per_ha=0 (10 L stock)": {
+        "cells_allocated": 2,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0.0,
+        "schedule_rows": 2,
+        "schedule_treated_ha": 1800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "teams=-4": {
+        "cells_allocated": 0,
+        "inconsistent": false,
+        "litres_used": 0.0,
+        "outcome": "accepted",
+        "schedule_litres": 0,
+        "schedule_rows": 0,
+        "schedule_treated_ha": 0,
+        "silent_empty_plan": true,
+        "treated_ha": 0.0,
+        "uncovered_risk_ha": 1360.0
+      },
+      "teams=NaN": {
+        "cells_allocated": 2,
+        "inconsistent": false,
+        "litres_used": 1350.0,
+        "outcome": "accepted",
+        "schedule_litres": 1350.0,
+        "schedule_rows": 2,
+        "schedule_treated_ha": 1800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "treatable_ha=-1000": {
+        "cells_allocated": 1,
+        "inconsistent": false,
+        "litres_used": 600.0,
+        "outcome": "accepted",
+        "schedule_litres": 600.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "treatable_ha=NaN": {
+        "cells_allocated": 1,
+        "inconsistent": false,
+        "litres_used": 600.0,
+        "outcome": "accepted",
+        "schedule_litres": 600.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 800.0,
+        "silent_empty_plan": false,
+        "treated_ha": 800.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "weight=-1": {
+        "cells_allocated": 1,
+        "inconsistent": false,
+        "litres_used": 750.0,
+        "outcome": "accepted",
+        "schedule_litres": 750.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 1000.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1000.0,
+        "uncovered_risk_ha": 0.0
+      },
+      "weight=NaN": {
+        "cells_allocated": 1,
+        "inconsistent": false,
+        "litres_used": 750.0,
+        "outcome": "accepted",
+        "schedule_litres": 750.0,
+        "schedule_rows": 1,
+        "schedule_treated_ha": 1000.0,
+        "silent_empty_plan": false,
+        "treated_ha": 1000.0,
+        "uncovered_risk_ha": 0.0
+      }
+    },
+    "silent_empty_plans": [
+      "teams=-4",
+      "pesticide_litres=-8000",
+      "horizon_days=-14",
+      "ha_per_team_day=-80",
+      "ha_per_team_day=0"
+    ],
+    "silently_accepted": 21,
+    "valid_control_schedule": [
+      {
+        "cell": [
+          15,
+          43
+        ],
+        "days_to_fledging": 7.0,
+        "gate": "TREAT_NOW",
+        "litres": 750.0,
+        "p_surge": 0.8,
+        "phase": "equity",
+        "region": "YE",
+        "team_days": 12.5,
+        "treatable_ha": 1000.0,
+        "treated_ha": 1000.0
+      },
+      {
+        "cell": [
+          16,
+          45
+        ],
+        "days_to_fledging": 7.0,
+        "gate": "TREAT_NOW",
+        "litres": 600.0,
+        "p_surge": 0.7,
+        "phase": "greedy",
+        "region": "ER",
+        "team_days": 10.0,
+        "treatable_ha": 800.0,
+        "treated_ha": 800.0
+      }
+    ],
+    "valid_control_summary": {
+      "cells_allocated": 2,
+      "horizon_days": 14,
+      "litres_left": 6650.0,
+      "litres_used": 1350.0,
+      "pesticide_litres": 8000.0,
+      "revisit": [],
+      "team_days_left": 33.5,
+      "team_days_used": 22.5,
+      "teams": 4,
+      "treated_ha": 1800.0,
+      "uncovered_cells": 0,
+      "uncovered_risk_ha": 0.0
+    }
+  },
+  "current": {
+    "invalid_cases": {
+      "teams=-4": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "teams must be >= 0, got -4"
+      },
+      "pesticide_litres=-8000": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "pesticide_litres must be >= 0, got -8000.0"
+      },
+      "horizon_days=-14": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "horizon_days must be >= 0, got -14"
+      },
+      "rate_l_per_ha=-0.75": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "rate_l_per_ha must be > 0, got -0.75"
+      },
+      "rate_l_per_ha=0 (10 L stock)": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "rate_l_per_ha must be > 0, got 0.0"
+      },
+      "ha_per_team_day=-80": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "ha_per_team_day must be > 0, got -80.0"
+      },
+      "ha_per_team_day=0": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "ha_per_team_day must be > 0, got 0.0"
+      },
+      "teams=NaN": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "teams must be finite, got nan"
+      },
+      "pesticide_litres=inf": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "pesticide_litres must be finite, got inf"
+      },
+      "equity_share=1.5": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "equity_share must be <= 1, got 1.5"
+      },
+      "p_surge=1.5": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "p_surge must be <= 1, got 1.5"
+      },
+      "p_surge=-0.2 (p_gate=0.8)": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "p_surge must be >= 0, got -0.2"
+      },
+      "p_surge=NaN": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "p_surge must be finite, got nan"
+      },
+      "p_gate=2.0": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "p_gate must be <= 1, got 2.0"
+      },
+      "treatable_ha=NaN": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "treatable_ha must be finite, got nan"
+      },
+      "treatable_ha=-1000": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "treatable_ha must be >= 0, got -1000.0"
+      },
+      "weight=-1": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "weight must be >= 0, got -1.0"
+      },
+      "weight=NaN": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "weight must be finite, got nan"
+      },
+      "days_to_fledging=NaN": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "days_to_fledging must be finite, got nan"
+      },
+      "cell=(NaN,43)": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "cell lat must be finite, got nan"
+      },
+      "duplicate cell ids": {
+        "outcome": "refused",
+        "error": "AllocationInputError",
+        "message": "duplicate cell [15, 43]: merge its observations into one entry before allocating"
+      }
+    },
+    "controls": {
+      "valid base": {
+        "outcome": "accepted",
+        "schedule_rows": 2,
+        "cells_allocated": 2,
+        "treated_ha": 1800.0,
+        "schedule_treated_ha": 1800.0,
+        "litres_used": 1350.0,
+        "schedule_litres": 1350.0,
+        "uncovered_risk_ha": 0.0,
+        "inconsistent": false,
+        "silent_empty_plan": false
+      },
+      "zero teams": {
+        "outcome": "accepted",
+        "schedule_rows": 0,
+        "cells_allocated": 0,
+        "treated_ha": 0.0,
+        "schedule_treated_ha": 0,
+        "litres_used": 0.0,
+        "schedule_litres": 0,
+        "uncovered_risk_ha": 1360.0,
+        "inconsistent": false,
+        "silent_empty_plan": true
+      },
+      "zero litres": {
+        "outcome": "accepted",
+        "schedule_rows": 0,
+        "cells_allocated": 0,
+        "treated_ha": 0.0,
+        "schedule_treated_ha": 0,
+        "litres_used": 0.0,
+        "schedule_litres": 0,
+        "uncovered_risk_ha": 1360.0,
+        "inconsistent": false,
+        "silent_empty_plan": true
+      },
+      "zero horizon": {
+        "outcome": "accepted",
+        "schedule_rows": 0,
+        "cells_allocated": 0,
+        "treated_ha": 0.0,
+        "schedule_treated_ha": 0,
+        "litres_used": 0.0,
+        "schedule_litres": 0,
+        "uncovered_risk_ha": 1360.0,
+        "inconsistent": false,
+        "silent_empty_plan": true
+      }
+    },
+    "valid_control_schedule": [
+      {
+        "cell": [
+          15,
+          43
+        ],
+        "region": "YE",
+        "gate": "TREAT_NOW",
+        "treatable_ha": 1000.0,
+        "treated_ha": 1000.0,
+        "litres": 750.0,
+        "team_days": 12.5,
+        "p_surge": 0.8,
+        "phase": "equity",
+        "days_to_fledging": 7.0
+      },
+      {
+        "cell": [
+          16,
+          45
+        ],
+        "region": "ER",
+        "gate": "TREAT_NOW",
+        "treatable_ha": 800.0,
+        "treated_ha": 800.0,
+        "litres": 600.0,
+        "team_days": 10.0,
+        "p_surge": 0.7,
+        "phase": "greedy",
+        "days_to_fledging": 7.0
+      }
+    ],
+    "valid_control_summary": {
+      "teams": 4,
+      "horizon_days": 14,
+      "pesticide_litres": 8000.0,
+      "litres_used": 1350.0,
+      "litres_left": 6650.0,
+      "team_days_used": 22.5,
+      "team_days_left": 33.5,
+      "cells_allocated": 2,
+      "uncovered_risk_ha": 0.0,
+      "uncovered_cells": 0,
+      "treated_ha": 1800.0,
+      "revisit": []
+    },
+    "silently_accepted": 0,
+    "inconsistent_cases": [],
+    "silent_empty_plans": []
+  },
+  "valid_control_identical_to_0_2_0": true,
+  "verdict": "all bars tripped on 0.2.0; named refusal shipped in 0.3.0"
+}
