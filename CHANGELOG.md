@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — 2026-12-24
+- Allocation input contract is now enforced with a named refusal
+  (`AllocationInputError`, a `ValueError` subclass; CLI exits 2, no
+  sheet). Pre-registered benchmark on a declared synthetic grid of
+  21 impossible inputs: 0.2.0 silently accepted 21/21, 5 produced
+  internally inconsistent output (negative `litres_used` −1350 L,
+  uncovered risk 1350 ha on a 1000 ha cell / −180 ha, duplicate
+  cell ids collapsing the schedule to 750 L against a 1500 L
+  summary), and 5 were silent empty plans despite TREAT_NOW cells
+  (sign-typo `teams: -4` read as "nothing to treat"). 0.3.0
+  refuses 21/21 by field name; zero teams/litres/horizon stay
+  legal; the valid control allocation is identical to 0.2.0
+  (scripts/input_contract_benchmark.py, docs/input-contract.json).
+  Model coefficients, features and headline metrics unchanged.
+
 ## 0.2.0 — 2026-12-24
 - Fledging deadline is now age-adjusted: each recent instar
   observation contributes max(0, clock(instar) - age) instead of the

@@ -102,6 +102,29 @@ printed honestly.
 
 ![Fledging-clock age benchmark](docs/screenshots/04-fledging-clock.png)
 
+## 0.3.0 — impossible allocation inputs are refused, not clamped
+
+The QAFZA input contract was unenforced: impossible values were
+silently clamped or accepted and produced a plausible-looking but
+wrong plan. Pre-registered, then measured on a declared synthetic
+grid of 21 invalid inputs (negative/NaN/inf teams, litres, horizon,
+rates; probabilities outside [0, 1]; NaN area/weight/clock/coordinate;
+duplicate cell ids): 0.2.0 silently accepted **21/21**. Five outputs
+were internally inconsistent — `rate_l_per_ha=-0.75` reported
+`litres_used` **−1350 L** (stock grows by spraying), `p_surge=1.5`
+reported **1350 ha** uncovered risk on a 1000 ha cell, duplicate cell
+ids collapsed the schedule to **750 L** against a **1500 L** summary —
+and five were silent empty plans despite TREAT_NOW cells, so a sign
+typo (`teams: -4`) printed "(no TREAT_NOW/PREPARE cells — survey and
+re-check)". 0.3.0 raises a named refusal (`AllocationInputError`,
+CLI exit 2, no sheet) for **21/21**, naming the field; zero
+teams/litres/horizon stay legal (a truthful no-resources plan with
+uncovered risk reported), and the valid control allocation is
+identical to 0.2.0, so no headline number moved
+(`scripts/input_contract_benchmark.py`, `docs/input-contract.json`).
+
+![Input-contract benchmark: legacy vs 0.3.0](docs/screenshots/05-input-contract.png)
+
 ## Quick start
 
 ```bash
