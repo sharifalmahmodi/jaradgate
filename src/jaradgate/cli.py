@@ -13,7 +13,7 @@ import collections
 import json
 import sys
 
-from .allocate import qafza_allocate
+from .allocate import AllocationInputError, qafza_allocate
 from .features import cell_key, derive, parse_date
 from .model import load_model, predict_proba, safety_upper
 from .report import render
@@ -96,7 +96,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     with open(args.input, encoding="utf-8") as fh:
         payload = json.load(fh)
-    result = assess(payload, use_safety=not args.no_safety)
+    try:
+        result = assess(payload, use_safety=not args.no_safety)
+    except AllocationInputError as exc:
+        # Named refusal (0.3.0): no sheet for an impossible plan —
+        # a sign typo must never read as "nothing to treat".
+        print(f"jaradgate: invalid allocation input: {exc}",
+              file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

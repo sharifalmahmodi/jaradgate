@@ -49,6 +49,36 @@ in scripts/train.py can price each term.
 import datetime
 import math
 
+class AllocationInputError(ValueError):
+    """Refusal: an allocation input is impossible (0.3.0).
+
+    Before 0.3.0 such values were silently clamped or accepted and
+    produced a plausible-looking but wrong plan — a sign typo in
+    ``teams`` yielded an empty schedule read as "nothing to treat",
+    a negative application rate made litres_used negative, duplicate
+    cell ids collapsed schedule rows so totals disagreed with the
+    summary (measured on a declared synthetic grid:
+    scripts/input_contract_benchmark.py, docs/input-contract.json).
+    Zero teams/litres/horizon remain legal: that is a truthful
+    "no resources" plan with the uncovered risk reported.
+    """
+
+
+def _require_number(name, value, lo=None, hi=None, lo_exclusive=False):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise AllocationInputError(
+            f"{name} must be a number, got {value!r}")
+    v = float(value)
+    if not math.isfinite(v):
+        raise AllocationInputError(f"{name} must be finite, got {value!r}")
+    if lo is not None and (v <= lo if lo_exclusive else v < lo):
+        bound = f"> {lo:g}" if lo_exclusive else f">= {lo:g}"
+        raise AllocationInputError(f"{name} must be {bound}, got {value!r}")
+    if hi is not None and v > hi:
+        raise AllocationInputError(f"{name} must be <= {hi:g}, got {value!r}")
+    return v
+
+
 GATE_AR = {
     "TREAT_NOW": "كافِح الآن - فرق ومبيد قبل التجنّح",
     "PREPARE": "جهّز - فرق ومبيد جاهزة للتحرك",
@@ -90,21 +120,56 @@ def qafza_allocate(cells, teams=4, pesticide_litres=8000.0,
     worse), optional p_gate (safety upper, for the gate),
     treatable_ha, days_to_fledging, optional weight
     (crop/people, default 1).  Returns (schedule, results, summary).
-    Only TREAT_NOW/PREPARE cells are allocated teams+litres."""
+    Only TREAT_NOW/PREPARE cells are allocated teams+litres.
+    Impossible inputs raise AllocationInputError (see its docstring);
+    zero teams/litres/horizon are legal."""
+    _require_number("teams", teams, lo=0.0)
+    _require_number("pesticide_litres", pesticide_litres, lo=0.0)
+    _require_number("horizon_days", horizon_days, lo=0.0)
+    _require_number("rate_l_per_ha", rate_l_per_ha, lo=0.0,
+                    lo_exclusive=True)
+    _require_number("ha_per_team_day", ha_per_team_day, lo=0.0,
+                    lo_exclusive=True)
+    _require_number("equity_share", equity_share, lo=0.0, hi=1.0)
     jobs = []
+    seen_cells = set()
     for c in cells:
         job = dict(c)
+        cell = job.get("cell")
+        if (not isinstance(cell, (tuple, list)) or len(cell) != 2):
+            raise AllocationInputError(
+                f"cell must be a (lat, lon) pair, got {cell!r}")
+        _require_number("cell lat", cell[0])
+        _require_number("cell lon", cell[1])
+        key = (float(cell[0]), float(cell[1]))
+        if key in seen_cells:
+            raise AllocationInputError(
+                f"duplicate cell {list(cell)!r}: merge its "
+                "observations into one entry before allocating")
+        seen_cells.add(key)
+        if "p_surge" not in job:
+            raise AllocationInputError(
+                f"cell {list(cell)!r} is missing p_surge")
+        _require_number("p_surge", job["p_surge"], lo=0.0, hi=1.0)
+        if "p_gate" in job:
+            _require_number("p_gate", job["p_gate"], lo=0.0, hi=1.0)
+        _require_number("treatable_ha", job.get("treatable_ha", 0.0),
+                        lo=0.0)
+        _require_number("weight", job.get("weight", 1.0), lo=0.0)
+        _require_number("days_to_fledging",
+                        job.get("days_to_fledging", 21.0))
+        if "treated_ha" in job:
+            _require_number("treated_ha", job["treated_ha"], lo=0.0)
         job["gate"] = gate_for(job.get("p_gate", job["p_surge"]))
-        job["treatable_ha"] = max(float(job.get("treatable_ha", 0.0)), 0.0)
+        job["treatable_ha"] = float(job.get("treatable_ha", 0.0))
         job["litres"] = job["treatable_ha"] * rate_l_per_ha
-        job["team_days"] = (job["treatable_ha"] / ha_per_team_day
-                            if ha_per_team_day > 0 else 0.0)
+        job["team_days"] = job["treatable_ha"] / ha_per_team_day
         job["allocated"] = False
         job["score"] = 0.0
         jobs.append(job)
 
-    team_days_total = max(float(teams), 0.0) * max(float(horizon_days), 0.0)
-    litres_total = max(float(pesticide_litres), 0.0)
+    team_days_total = float(teams) * float(horizon_days)
+    litres_total = float(pesticide_litres)
     litres_left = litres_total
     team_days_left = team_days_total
     discount = {id(j): 1.0 for j in jobs}
