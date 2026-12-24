@@ -5,8 +5,9 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from jaradgate.allocate import gate_for, qafza_allocate, urgency  # noqa: E402
-from jaradgate.cli import assess  # noqa: E402
+from jaradgate.allocate import (AllocationInputError, gate_for,  # noqa: E402
+                                qafza_allocate, urgency)
+from jaradgate.cli import assess, main  # noqa: E402
 from jaradgate.features import (FEATURES, cell_key, days_to_fledging,  # noqa: E402
                                 derive, kde_score)
 from jaradgate.model import load_model, predict_proba, safety_upper  # noqa: E402
@@ -163,6 +164,68 @@ class TestQafza(unittest.TestCase):
                                         pesticide_litres=8000,
                                         horizon_days=14)
         self.assertEqual(schedule, [])
+
+
+class TestInputContract(unittest.TestCase):
+    """0.3.0: impossible allocation inputs are refused by name,
+    never silently clamped into a plausible-looking wrong plan."""
+
+    def test_negative_resources_refused(self):
+        cells = [cell((15, 43))]
+        for kw in ({"teams": -4}, {"pesticide_litres": -8000},
+                   {"horizon_days": -14}, {"rate_l_per_ha": -0.75},
+                   {"rate_l_per_ha": 0}, {"ha_per_team_day": 0},
+                   {"teams": float("nan")},
+                   {"pesticide_litres": float("inf")}):
+            with self.assertRaises(AllocationInputError, msg=str(kw)):
+                qafza_allocate(cells, **kw)
+
+    def test_impossible_cell_values_refused(self):
+        for bad in (cell((15, 43), p=1.5), cell((15, 43), p=-0.2),
+                    cell((15, 43), p=float("nan")),
+                    cell((15, 43), treatable=-1000.0),
+                    cell((15, 43), treatable=float("nan")),
+                    cell((15, 43), weight=-1.0),
+                    cell((15, 43), dtf=float("nan")),
+                    cell((float("nan"), 43))):
+            with self.assertRaises(AllocationInputError, msg=str(bad)):
+                qafza_allocate([bad])
+
+    def test_duplicate_cell_ids_refused(self):
+        # 0.2.0 collapsed the two rows: schedule reported 750 L
+        # while the summary said 1500 L used.
+        with self.assertRaises(AllocationInputError):
+            qafza_allocate([cell((15, 43)), cell((15.0, 43.0))],
+                           teams=10, pesticide_litres=100000)
+
+    def test_zero_resources_stay_legal(self):
+        cells = [cell((15, 43)), cell((16, 45), region="ER", p=0.7,
+                                      treatable=800.0)]
+        for kw in ({"teams": 0}, {"pesticide_litres": 0},
+                   {"horizon_days": 0}):
+            schedule, _, s = qafza_allocate(cells, **kw)
+            self.assertEqual(schedule, [])
+            self.assertAlmostEqual(s["uncovered_risk_ha"], 1360.0)
+
+    def test_refusal_is_value_error_with_field_name(self):
+        with self.assertRaisesRegex(ValueError, "teams"):
+            qafza_allocate([cell((15, 43))], teams=-1)
+
+    def test_cli_invalid_payload_exits_2(self):
+        import contextlib
+        import io
+        import tempfile
+        payload = dict(TestCli.PAYLOAD, teams=-2)
+        with tempfile.NamedTemporaryFile(
+                "w", suffix=".json", delete=False) as fh:
+            json.dump(payload, fh)
+            path = fh.name
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = main(["assess", path])
+        self.assertEqual(code, 2)
+        self.assertIn("invalid allocation input", err.getvalue())
+        self.assertIn("teams", err.getvalue())
 
 
 class TestCli(unittest.TestCase):
