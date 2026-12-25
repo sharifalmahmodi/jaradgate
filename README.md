@@ -125,6 +125,29 @@ identical to 0.2.0, so no headline number moved
 
 ![Input-contract benchmark: legacy vs 0.3.0](docs/screenshots/05-input-contract.png)
 
+## 0.4.0 — the model artifact is validated whole, or refused by name
+
+The shipped `model.json` was loaded unvalidated: the features list was
+never compared with the code, and a missing `safety_kappa` silently
+defaulted to 1.0 — removing the safety inflation without a word.
+Pre-registered, then measured with 26 one-field mutations of the
+shipped artifact on the real highest-risk example cell (ER
+16..17N 39..40E, clean p=0.8652, p_upper=0.8851, TREAT_NOW): 0.3.0
+silently scored **21/26** (5 unnamed crashes), **9 harmful** — swapped
+stump left/right read the TREAT_NOW cell as WATCH (p_upper 0.0393),
+as did init=-20, negative lr and negated Platt a. 0.4.0 refuses
+**26/26 by field name** (`ModelContractError`, CLI exit 3, no sheet):
+schema catches 23, the embedded sha256 catches the 3 schema-valid-but-
+wrong values — neither is claimed to do the other's job. The sheet now
+carries the model fingerprint (`22d468d3e35dc8b2`) and its assessment
+date, so a stale sheet is distinguishable. Clean p/p_upper/gate are
+identical; model values unchanged (sha256 field added), headline
+AUC/backtest declared unchanged, not re-run
+(`scripts/artifact_integrity_benchmark.py`,
+`docs/artifact-integrity.json`).
+
+![Artifact-integrity benchmark: legacy vs 0.4.0](docs/screenshots/06-artifact-integrity.png)
+
 ## Quick start
 
 ```bash

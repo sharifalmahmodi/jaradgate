@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 — 2026-12-25
+- Model artifact contract: `model.json` is validated whole on load
+  (and when a caller passes a dict in) and refused by field name
+  (`ModelContractError`; CLI exits 3, no sheet). Pre-registered
+  benchmark, 26 one-field mutations on the real highest-risk example
+  cell (clean p_upper 0.8851, TREAT_NOW): 0.3.0 silently scored 21/26
+  (5 unnamed crashes), 9 harmful (swapped stump left/right ->
+  p_upper 0.0393 WATCH; missing safety_kappa silently defaulted to
+  1.0, removing the safety inflation). 0.4.0 refuses 26/26 — schema
+  23 + embedded sha256 3, neither claimed to do the other's job.
+  Sheet carries model fingerprint + assessment date. Model values
+  unchanged (sha256 field added); headline metrics declared
+  unchanged, not re-run (scripts/artifact_integrity_benchmark.py,
+  docs/artifact-integrity.json).
+
 ## 0.3.0 — 2026-12-24
 - Allocation input contract is now enforced with a named refusal
   (`AllocationInputError`, a `ValueError` subclass; CLI exits 2, no
