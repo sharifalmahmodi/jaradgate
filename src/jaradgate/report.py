@@ -11,6 +11,9 @@ def render(result):
     lines = []
     lines.append("JaradGate — desert-locust surge gate & QAFZA allocation")
     lines.append("=" * 64)
+    lines.append(f"Model fingerprint: {result.get('model_fingerprint', '?')}   "
+                 f"sheet valid for assessment date {result['as_of']} "
+                 f"(re-assess with fresh observations; do not reuse stale sheets)")
     lines.append(f"As of {result['as_of']}   cells judged: "
                  f"{len(result['cells'])}   teams: {s['teams']}   "
                  f"pesticide: {s['pesticide_litres']:.0f} L   "

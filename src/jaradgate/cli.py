@@ -15,7 +15,8 @@ import sys
 
 from .allocate import AllocationInputError, qafza_allocate
 from .features import cell_key, derive, parse_date
-from .model import load_model, predict_proba, safety_upper
+from .model import (ModelContractError, load_model,
+                    model_fingerprint, predict_proba, safety_upper)
 from .report import render
 
 
@@ -80,7 +81,9 @@ def assess(payload, use_safety=True):
         cells_out.append({**j, "gate": a["gate"], "score": a["score"],
                           "allocated": a["allocated"],
                           "litres": a["litres"], "team_days": a["team_days"]})
-    return {"as_of": as_of.isoformat(), "cells": cells_out + unjudged,
+    return {"as_of": as_of.isoformat(),
+            "model_fingerprint": model_fingerprint(model),
+            "cells": cells_out + unjudged,
             "schedule": schedule, "summary": summary}
 
 
@@ -98,6 +101,11 @@ def main(argv=None):
         payload = json.load(fh)
     try:
         result = assess(payload, use_safety=not args.no_safety)
+    except ModelContractError as exc:
+        # Named refusal (0.4.0): a malformed/corrupt model artifact
+        # must never score cells — no sheet at all.
+        print(f"jaradgate: invalid model artifact: {exc}", file=sys.stderr)
+        return 3
     except AllocationInputError as exc:
         # Named refusal (0.3.0): no sheet for an impossible plan —
         # a sign typo must never read as "nothing to treat".
