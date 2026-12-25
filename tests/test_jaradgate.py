@@ -10,7 +10,9 @@ from jaradgate.allocate import (AllocationInputError, gate_for,  # noqa: E402
 from jaradgate.cli import assess, main  # noqa: E402
 from jaradgate.features import (FEATURES, cell_key, days_to_fledging,  # noqa: E402
                                 derive, kde_score)
-from jaradgate.model import load_model, predict_proba, safety_upper  # noqa: E402
+from jaradgate.model import (ModelContractError, load_model,  # noqa: E402
+                             model_fingerprint, predict_proba,
+                             safety_upper, validate_model)
 from jaradgate.report import render  # noqa: E402
 
 
@@ -247,6 +249,34 @@ class TestCli(unittest.TestCase):
         text = render(assess(self.PAYLOAD))
         self.assertIn("ورقة المكافحة", text)
         self.assertIn("غياب المشاهدات لا يعني غياب الجراد", text)
+
+
+class TestArtifactContract(unittest.TestCase):
+    def test_missing_kappa_refused_by_name(self):
+        import copy
+        m = copy.deepcopy(load_model()); m.pop("safety_kappa")
+        with self.assertRaises(ModelContractError) as ctx:
+            validate_model(m)
+        self.assertIn("safety_kappa", str(ctx.exception))
+
+    def test_swapped_stumps_caught_by_checksum(self):
+        import copy
+        m = copy.deepcopy(load_model())
+        for st in m["stumps"]:
+            st["left"], st["right"] = st["right"], st["left"]
+        validate_model(m, check_checksum=False)  # schema-valid...
+        with self.assertRaises(ModelContractError) as ctx:
+            validate_model(m)  # ...but not the shipped model
+        self.assertIn("sha256", str(ctx.exception))
+
+    def test_clean_artifact_valid_and_sheet_fingerprinted(self):
+        m = load_model()
+        self.assertIs(validate_model(m), m)
+        result = assess(TestCli.PAYLOAD)
+        self.assertEqual(result["model_fingerprint"], model_fingerprint(m))
+        sheet = render(result)
+        self.assertIn(model_fingerprint(m), sheet)
+        self.assertIn("2020-02-15", sheet)
 
 
 if __name__ == "__main__":
