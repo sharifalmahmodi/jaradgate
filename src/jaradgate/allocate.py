@@ -126,6 +126,12 @@ def qafza_allocate(cells, teams=4, pesticide_litres=8000.0,
     _require_number("teams", teams, lo=0.0)
     _require_number("pesticide_litres", pesticide_litres, lo=0.0)
     _require_number("horizon_days", horizon_days, lo=0.0)
+    for _name, _v in (("teams", teams), ("horizon_days", horizon_days)):
+        if float(_v) != int(float(_v)):
+            raise AllocationInputError(
+                f"{_name} must be a whole number, got {_v!r} "
+                f"(0.5.0: fractional teams/horizon silently resized "
+                f"the plan)")
     _require_number("rate_l_per_ha", rate_l_per_ha, lo=0.0,
                     lo_exclusive=True)
     _require_number("ha_per_team_day", ha_per_team_day, lo=0.0,

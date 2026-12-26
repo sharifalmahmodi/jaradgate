@@ -14,7 +14,8 @@ import json
 import sys
 
 from .allocate import AllocationInputError, qafza_allocate
-from .features import cell_key, derive, parse_date
+from .contracts import ObservationContractError, validate_payload
+from .features import cell_key, derive
 from .model import (ModelContractError, load_model,
                     model_fingerprint, predict_proba, safety_upper)
 from .report import render
@@ -22,11 +23,9 @@ from .report import render
 
 def assess(payload, use_safety=True):
     model = load_model()
-    obs = payload.get("observations", [])
-    if not obs:
-        raise ValueError("no observations in input")
-    as_of = (parse_date(payload["as_of"]) if payload.get("as_of")
-             else max(parse_date(o["date"]) for o in obs))
+    # 0.5.0: observations validated whole, refused by field name —
+    # a type typo or future date must never print a plausible sheet.
+    as_of, obs = validate_payload(payload)
     by_cell = collections.defaultdict(list)
     for o in obs:
         by_cell[cell_key(o["lat"], o["lon"])].append(o)
@@ -39,7 +38,8 @@ def assess(payload, use_safety=True):
                       for o in by_cell.get((cell[0] + dc, cell[1] + dl), [])]
         countries = [o.get("country") for o in cell_obs if o.get("country")]
         locations = [o.get("location") for o in cell_obs if o.get("location")]
-        weights = [float(o["weight"]) for o in cell_obs if o.get("weight")]
+        weights = [float(o["weight"]) for o in cell_obs
+                   if o.get("weight") is not None]  # weight 0 honoured
         base = {"cell": list(cell),
                 "region": (collections.Counter(countries).most_common(1)[0][0]
                            if countries else "-"),
@@ -97,8 +97,12 @@ def main(argv=None):
     a.add_argument("--no-safety", action="store_true",
                    help="gate on raw probability instead of the safety upper bound")
     args = parser.parse_args(argv)
-    with open(args.input, encoding="utf-8") as fh:
-        payload = json.load(fh)
+    try:
+        with open(args.input, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"jaradgate: cannot read input: {exc}", file=sys.stderr)
+        return 2
     try:
         result = assess(payload, use_safety=not args.no_safety)
     except ModelContractError as exc:
@@ -106,6 +110,9 @@ def main(argv=None):
         # must never score cells — no sheet at all.
         print(f"jaradgate: invalid model artifact: {exc}", file=sys.stderr)
         return 3
+    except ObservationContractError as exc:
+        print(f"jaradgate: {exc}", file=sys.stderr)
+        return 2
     except AllocationInputError as exc:
         # Named refusal (0.3.0): no sheet for an impossible plan —
         # a sign typo must never read as "nothing to treat".
