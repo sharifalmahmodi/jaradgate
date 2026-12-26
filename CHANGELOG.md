@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 — 2026-12-26
+- Observation contract: payloads are validated whole and refused by
+  field name (`ObservationContractError`; CLI exit 2, no sheet;
+  unreadable/invalid input file also exit 2). Pre-registered
+  benchmark, 29 field-wide one-field corruptions of the real example
+  payload: 0.4.0 printed a sheet for 20/29 (9 harmful — type typo
+  litres 3360 -> 0 with empty schedule; future/misformatted dates
+  and negative area masked as all-SURVEY_FIRST) and crashed unnamed
+  on 9. 0.5.0 refuses 29/29; fractional teams/horizon refused;
+  weight 0 honoured. Clean output identical; headline metrics
+  declared unchanged, not re-run. Declared residual: exact-duplicate
+  observations still double-count (train/serve skew if deduped
+  silently) (scripts/observation_contract_benchmark.py,
+  docs/observation-contract.json).
+
 ## 0.4.0 — 2026-12-25
 - Model artifact contract: `model.json` is validated whole on load
   (and when a caller passes a dict in) and refused by field name

@@ -148,6 +148,30 @@ AUC/backtest declared unchanged, not re-run
 
 ![Artifact-integrity benchmark: legacy vs 0.4.0](docs/screenshots/06-artifact-integrity.png)
 
+## 0.5.0 — observations are validated whole, or refused by name
+
+Allocation parameters (0.3.0) and the model artifact (0.4.0) were
+validated; the observations themselves were trusted. Pre-registered,
+then measured with 29 field-wide one-field corruptions of the real
+example payload (clean: TREAT_NOW 4, litres_used 3360, schedule 2):
+0.4.0 printed a plausible sheet for **20/29** and crashed unnamed on
+9; **9 were harmful** — a type typo (`band` for `bands`) silently
+dropped all gregarious area (litres 3360 → 0, empty schedule), and
+future/misformatted dates and negative area collapsed all 52 cells
+to SURVEY_FIRST, masking corruption as insufficient data. 0.5.0
+refuses **29/29 by field name** (`ObservationContractError`, CLI
+exit 2, no sheet; fractional teams/horizon refused too; weight 0
+honoured instead of read as 1.0). Clean output is identical to
+0.4.0; headline AUC/backtest declared unchanged, not re-run.
+Declared residual: exact-duplicate observations still double-count
+(389 duplicate rows in the example; the source FAO export contains
+duplicates and the model trained on that distribution, so silent
+serve-time dedupe would create train/serve skew)
+(`scripts/observation_contract_benchmark.py`,
+`docs/observation-contract.json`).
+
+![Observation-contract benchmark: legacy vs 0.5.0](docs/screenshots/07-observation-contract.png)
+
 ## Quick start
 
 ```bash
