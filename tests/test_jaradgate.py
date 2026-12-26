@@ -13,6 +13,7 @@ from jaradgate.features import (FEATURES, cell_key, days_to_fledging,  # noqa: E
 from jaradgate.model import (ModelContractError, load_model,  # noqa: E402
                              model_fingerprint, predict_proba,
                              safety_upper, validate_model)
+from jaradgate.contracts import ObservationContractError  # noqa: E402
 from jaradgate.report import render  # noqa: E402
 
 
@@ -277,6 +278,46 @@ class TestArtifactContract(unittest.TestCase):
         sheet = render(result)
         self.assertIn(model_fingerprint(m), sheet)
         self.assertIn("2020-02-15", sheet)
+
+
+class TestObservationContract(unittest.TestCase):
+    def _payload(self, **obs_kw):
+        import copy
+        p = copy.deepcopy(TestCli.PAYLOAD)
+        for o in p["observations"]:
+            o.update(obs_kw)
+        return p
+
+    def test_type_typo_refused_by_name(self):
+        with self.assertRaises(ObservationContractError) as ctx:
+            assess(self._payload(type="band"))
+        self.assertIn("observations[0].type", str(ctx.exception))
+
+    def test_impossible_fields_refused_by_name(self):
+        for kw, field in (({"lat": 999}, ".lat"), ({"instar": 99}, ".instar"),
+                          ({"area_ha": -5}, ".area_ha"),
+                          ({"date": "2020-03-16"}, ".date"),
+                          ({"breeding": "false"}, ".breeding")):
+            with self.assertRaises(ObservationContractError) as ctx:
+                assess(self._payload(**kw))
+            self.assertIn(field, str(ctx.exception))
+
+    def test_fractional_teams_refused_and_weight_zero_honoured(self):
+        import copy
+        p = copy.deepcopy(TestCli.PAYLOAD); p["teams"] = 2.9
+        with self.assertRaises(AllocationInputError):
+            assess(p)
+        result = assess(self._payload(weight=0))
+        self.assertTrue(all(c.get("weight", 1.0) == 0.0
+                            for c in result["cells"]))
+
+    def test_cli_bad_input_exit_2_no_sheet(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile(
+                "w", suffix=".json", delete=False) as fh:
+            fh.write("{not json"); bad = fh.name
+        self.assertEqual(main(["assess", bad]), 2)
+        self.assertEqual(main(["assess", "/nonexistent/x.json"]), 2)
 
 
 if __name__ == "__main__":
