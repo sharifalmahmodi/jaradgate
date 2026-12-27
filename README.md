@@ -172,6 +172,25 @@ serve-time dedupe would create train/serve skew)
 
 ![Observation-contract benchmark: legacy vs 0.5.0](docs/screenshots/07-observation-contract.png)
 
+## 0.6.0 — CI locust-surge gate
+
+`jaradgate gate --baseline B.json --candidate C.json` assesses both
+safety/capacity configurations on the identical observations and
+decision date and fails by name (exit 1) when protection weakens:
+safety upper bound removed, teams/litres lowered, horizon shortened, a
+cell gate downgrades, p_upper drops, or treated hectares fall beyond
+thresholds. Measured live on 0.5.0: `gate` was an invalid choice, and
+dropping safety on the real FAO example downgraded cell [17, 44]
+PREPARE → SURVEY (p_upper 0.3907 → 0.3482) while `assess` exited 0
+either way; the fixed gate FAILs that candidate with named violations
+and PASSes the identical pair (`scripts/ci_gate_benchmark.py`,
+`docs/ci-gate.json`; bars pre-registered). The composite GitHub Action
+gains baseline/candidate gate mode; assess mode is unchanged. Declared
+residual: a policy gate over one locust scenario with operator
+thresholds. Headline metrics unchanged, declared not re-run.
+
+![CI locust-surge gate benchmark](docs/screenshots/08-ci-gate.png)
+
 ## Quick start
 
 ```bash

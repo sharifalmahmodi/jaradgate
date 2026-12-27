@@ -1,13 +1,23 @@
-name: "JaradGate assess"
-description: "Run the JaradGate locust surge gate on a JSON input in CI"
+name: "JaradGate assess / locust-surge gate"
+description: "Run the JaradGate locust surge gate on a JSON input in CI, or fail when a candidate safety/capacity config weakens protection vs a baseline."
 inputs:
   input:
-    description: "Path to the assessment JSON file"
-    required: true
+    description: "Path to the assessment JSON file (assess mode)"
+    required: false
+  baseline:
+    description: "Baseline scenario JSON (gate mode; with candidate)"
+    required: false
+  candidate:
+    description: "Candidate scenario JSON (gate mode; with baseline)"
+    required: false
 runs:
   using: "composite"
   steps:
     - shell: bash
       run: |
         python3 -m pip install --quiet "${{ github.action_path }}"
-        jaradgate assess "${{ inputs.input }}"
+        if [ -n "${{ inputs.baseline }}" ]; then
+          jaradgate gate --baseline "${{ inputs.baseline }}" --candidate "${{ inputs.candidate }}"
+        else
+          jaradgate assess "${{ inputs.input }}"
+        fi

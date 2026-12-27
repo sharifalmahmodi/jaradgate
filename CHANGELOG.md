@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 — 2026-12-27
+- CI locust-surge gate: `jaradgate gate --baseline B.json --candidate
+  C.json` assesses both safety/capacity configurations on the identical
+  observations and decision date and fails by name (exit 1) when
+  protection weakens (safety bound removed, teams/litres/horizon
+  lowered, cell gate downgrade, p_upper or treated-hectare regression);
+  differing observations/as_of and malformed scenarios refused exit 3
+  by name. Measured live on 0.5.0: `gate` invalid choice; `--no-safety`
+  on the real FAO example downgraded [17,44] PREPARE->SURVEY
+  (p_upper 0.3907->0.3482) while assess exited 0 either way. Composite
+  GitHub Action gains baseline/candidate gate mode; assess unchanged.
+  Headline metrics unchanged, declared not re-run
+  (scripts/ci_gate_benchmark.py, docs/ci-gate.json).
+
 ## 0.5.0 — 2026-12-26
 - Observation contract: payloads are validated whole and refused by
   field name (`ObservationContractError`; CLI exit 2, no sheet;
