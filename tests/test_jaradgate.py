@@ -320,5 +320,30 @@ class TestObservationContract(unittest.TestCase):
         self.assertEqual(main(["assess", "/nonexistent/x.json"]), 2)
 
 
+class TestCiGate(unittest.TestCase):
+    def _scenario(self, **kw):
+        import copy, json, os
+        path = os.path.join(os.path.dirname(__file__), "..", "examples",
+                            "ci-gate", "baseline.json")
+        sc = json.load(open(path)); sc.update(kw); return sc
+
+    def test_identical_passes_no_safety_fails_by_name(self):
+        from jaradgate.gate import compare_scenarios
+        base = self._scenario()
+        self.assertTrue(compare_scenarios(base, self._scenario())["passed"])
+        bad = compare_scenarios(base, self._scenario(no_safety=True))
+        self.assertFalse(bad["passed"])
+        self.assertTrue(any("safety upper bound removed" in v
+                            for v in bad["violations"]))
+        self.assertTrue(any("gate downgrade" in v for v in bad["violations"]))
+
+    def test_differing_observations_refused_by_name(self):
+        from jaradgate.gate import compare_scenarios
+        cand = self._scenario()
+        cand["input"]["observations"][0]["area_ha"] = 1.0
+        with self.assertRaises(ObservationContractError):
+            compare_scenarios(self._scenario(), cand)
+
+
 if __name__ == "__main__":
     unittest.main()
