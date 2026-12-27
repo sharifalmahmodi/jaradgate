@@ -14,3 +14,20 @@ jobs:
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
       - run: jaradgate assess examples/yemen-red-sea-2020-02-15.json
+  locust-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: ./
+        with:
+          baseline: examples/ci-gate/baseline.json
+          candidate: examples/ci-gate/baseline.json
+      - name: regressed candidate must fail the gate
+        shell: bash
+        run: |
+          if jaradgate gate --baseline examples/ci-gate/baseline.json --candidate examples/ci-gate/regressed.json; then
+            echo "regressed candidate unexpectedly passed"; exit 1
+          fi
