@@ -1,4 +1,5 @@
 """CLI: jaradgate assess input.json [--json] [--no-safety]
+       jaradgate gate --baseline B.json --candidate C.json (0.6.0 CI gate)
 
 Input JSON: {"as_of": "2020-03-01", "teams": 4,
 "pesticide_litres": 8000, "horizon_days": 14,
@@ -96,7 +97,42 @@ def main(argv=None):
                    help="print JSON instead of the sheet")
     a.add_argument("--no-safety", action="store_true",
                    help="gate on raw probability instead of the safety upper bound")
+    g = sub.add_parser("gate", help="CI gate: fail if a candidate safety/capacity "
+                       "config weakens locust-surge protection vs a baseline "
+                       "on the identical observations")
+    g.add_argument("--baseline", required=True)
+    g.add_argument("--candidate", required=True)
+    g.add_argument("--max-gate-drop", type=int, default=0)
+    g.add_argument("--max-p-upper-drop-pp", type=float, default=2.0)
+    g.add_argument("--max-treated-drop-pct", type=float, default=2.0)
+    g.add_argument("--allow-protective-change", action="store_true")
+    g.add_argument("--format", choices=("text", "json"), default="text")
     args = parser.parse_args(argv)
+    if args.cmd == "gate":
+        from .gate import compare_scenarios, load_scenario
+        try:
+            result = compare_scenarios(
+                load_scenario(args.baseline), load_scenario(args.candidate),
+                max_gate_drop=args.max_gate_drop,
+                max_p_upper_drop_pp=args.max_p_upper_drop_pp,
+                max_treated_drop_pct=args.max_treated_drop_pct,
+                allow_protective_change=args.allow_protective_change)
+        except (ObservationContractError, AllocationInputError,
+                ModelContractError) as exc:
+            print(f"jaradgate gate: refusing scenario: {exc}", file=sys.stderr)
+            return 3
+        if args.format == "json":
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            b, c = result["baseline"], result["candidate"]
+            print(f"baseline:  treated_ha {b['treated_ha']} "
+                  f"cells_allocated {b['cells_allocated']}")
+            print(f"candidate: treated_ha {c['treated_ha']} "
+                  f"cells_allocated {c['cells_allocated']}")
+            for v in result["violations"]:
+                print(f"VIOLATION: {v}")
+            print("gate: PASS" if result["passed"] else "gate: FAIL")
+        return 0 if result["passed"] else 1
     try:
         with open(args.input, encoding="utf-8") as fh:
             payload = json.load(fh)
