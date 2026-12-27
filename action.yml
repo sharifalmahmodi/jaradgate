@@ -1,5 +1,9 @@
 name: "JaradGate assess / locust-surge gate"
-description: "Run the JaradGate locust surge gate on a JSON input in CI, or fail when a candidate safety/capacity config weakens protection vs a baseline."
+description: "Run the JaradGate locust gate in CI, or fail when a candidate config weakens protection vs a baseline."
+author: "Sharif Ahmed Mohammed Musaed AL-MAHMODI"
+branding:
+  icon: alert-triangle
+  color: green
 inputs:
   input:
     description: "Path to the assessment JSON file (assess mode)"
