@@ -191,6 +191,32 @@ thresholds. Headline metrics unchanged, declared not re-run.
 
 ![CI locust-surge gate benchmark](docs/screenshots/08-ci-gate.png)
 
+## 0.7.0 — gate assumption identity
+
+The 0.6.0 gate promised that only safety/capacity may differ between
+baseline and candidate, but it only enforced identical observations
+and `as_of`. The physical assumptions that turn capacity into treated
+hectares — `rate_l_per_ha` (ULV dose) and `ha_per_team_day` (team
+throughput) — could differ silently, as could unknown/typo'd input
+keys (ignored in favour of defaults). Measured pre-registered on the
+real FAO example (`scripts/assumption_identity_benchmark.py`, bars
+B1–B4): on 0.6.0 all 5 tamper cases **passed**, including a teams
+4→1, litres 6000→1500 cut masked by throughput 80→800 and dose
+0.75→0.075 L/ha (treated 4480 → 11200 ha on paper; the honest same
+cut fails at 1120 ha, −75%), and a 42-case rate×throughput grid was
+refused 0/42 (24 passed silently). 0.7.0 refuses any assumption
+difference or unknown input key by field name before scoring (CLI
+exit 3): tamper 5/5 refused, grid 42/42 refused, controls unchanged
+(identical and explicit-default pairs pass, `no_safety` and the
+honest cut still fail by name). Declared breaking change: a genuine
+dose/throughput change now requires regenerating the baseline, and
+scenario inputs carrying extra metadata keys are refused (only
+`_note` may differ). `assess` itself still ignores unknown keys —
+declared residual. Headline metrics not re-run; no model or
+allocation code touched (`docs/assumption-identity.json`).
+
+![Assumption-identity benchmark (PIL rendering of real benchmark output)](docs/screenshots/09-assumption-identity.png)
+
 ## Quick start
 
 ```bash

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0 — 2026-12-30
+- Gate assumption identity: the CI gate now enforces its own promise
+  that only no_safety/teams/pesticide_litres/horizon_days may differ.
+  `rate_l_per_ha` / `ha_per_team_day` are scenario identity (compared
+  by effective value, so spelling out a default still passes) and
+  unknown input keys are refused by name before scoring (CLI exit 3).
+  Measured pre-registered on 0.6.0 with the real FAO example: 5/5
+  tamper cases passed — including teams 4->1 + litres 6000->1500
+  masked by throughput 80->800 ha/team-day and dose 0.75->0.075 L/ha
+  (treated 4480 -> 11200 ha; honest cut fails at 1120 ha) — and a
+  42-case rate x throughput grid was refused 0/42 (24 passed). After:
+  5/5 and 42/42 refused by name, controls unchanged (identical /
+  explicit-default / _note-only pass; no_safety and honest cut fail).
+  Breaking: genuine dose/throughput changes require regenerating the
+  baseline; scenario inputs with extra metadata keys are refused
+  (only `_note` may differ). Declared residual: `assess` alone still
+  ignores unknown top-level keys. `__version__` corrected (was stale
+  at 0.5.0). Headline metrics not re-run; no model/allocation code
+  touched (scripts/assumption_identity_benchmark.py,
+  docs/assumption-identity.json).
+
 ## 0.6.0 — 2026-12-27
 - CI locust-surge gate: `jaradgate gate --baseline B.json --candidate
   C.json` assesses both safety/capacity configurations on the identical

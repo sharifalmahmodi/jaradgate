@@ -4,8 +4,8 @@ title: "JaradGate: desert-locust breeding-surge gate and QAFZA control allocatio
 authors:
   - family-names: "AL-MAHMODI"
     given-names: "Sharif Ahmed Mohammed Musaed"
-version: "0.6.0"
-date-released: "2026-12-20"
+version: "0.7.0"
+date-released: "2026-12-30"
 license: MIT
 abstract: >-
   Offline zero-dependency tool that predicts the probability of a
