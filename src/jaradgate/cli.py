@@ -1,5 +1,5 @@
 """CLI: jaradgate assess input.json [--json] [--no-safety]
-       jaradgate gate --baseline B.json --candidate C.json (0.6.0 CI gate)
+       jaradgate gate --baseline B.json --candidate C.json (CI gate; 0.7.0 assumption identity)
 
 Input JSON: {"as_of": "2020-03-01", "teams": 4,
 "pesticide_litres": 8000, "horizon_days": 14,
