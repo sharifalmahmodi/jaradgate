@@ -344,6 +344,53 @@ class TestCiGate(unittest.TestCase):
         with self.assertRaises(ObservationContractError):
             compare_scenarios(self._scenario(), cand)
 
+    def test_assumption_change_refused_by_name(self):
+        # 0.7.0: dose/throughput are scenario identity, not capacity.
+        from jaradgate.gate import compare_scenarios
+        for field, value in (("rate_l_per_ha", 0.075),
+                             ("ha_per_team_day", 800)):
+            cand = self._scenario()
+            cand["input"][field] = value
+            with self.assertRaises(ObservationContractError) as ctx:
+                compare_scenarios(self._scenario(), cand)
+            self.assertIn(field, str(ctx.exception))
+
+    def test_masked_capacity_cut_refused_not_passed(self):
+        # 0.7.0: teams 4->1 + litres 6000->1500 masked by inflated
+        # assumptions passed on 0.6.0 (treated 4480 -> 11200 ha).
+        from jaradgate.gate import compare_scenarios
+        cand = self._scenario()
+        cand["input"].update(teams=1, pesticide_litres=1500,
+                             ha_per_team_day=800, rate_l_per_ha=0.075)
+        with self.assertRaises(ObservationContractError):
+            compare_scenarios(self._scenario(), cand,
+                              allow_protective_change=True)
+        # The honest same cut is still judged (and fails), not refused.
+        honest = self._scenario()
+        honest["input"].update(teams=1, pesticide_litres=1500)
+        result = compare_scenarios(self._scenario(), honest,
+                                   allow_protective_change=True)
+        self.assertFalse(result["passed"])
+
+    def test_unknown_input_key_refused_by_name(self):
+        # 0.7.0: a typo'd key must not silently fall back to defaults.
+        from jaradgate.gate import compare_scenarios
+        cand = self._scenario()
+        cand["input"]["pesticide_litre"] = cand["input"].pop(
+            "pesticide_litres")
+        with self.assertRaises(ObservationContractError) as ctx:
+            compare_scenarios(self._scenario(), cand)
+        self.assertIn("pesticide_litre", str(ctx.exception))
+
+    def test_explicit_defaults_and_note_still_pass(self):
+        # 0.7.0 control: effective values compared, _note may differ.
+        from jaradgate.gate import compare_scenarios
+        cand = self._scenario()
+        cand["input"].update(rate_l_per_ha=0.75, ha_per_team_day=80,
+                             _note="reworded")
+        self.assertTrue(compare_scenarios(self._scenario(),
+                                          cand)["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()
