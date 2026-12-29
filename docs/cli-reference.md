@@ -39,3 +39,23 @@ Cells need ≥3 observations in the prior 42 days with the newest
 ≤21 days old, else `SURVEY_FIRST`. Gates on safety-upper p:
 TREAT_NOW ≥0.55, PREPARE ≥0.35, SURVEY ≥0.18, else WATCH.
 Only TREAT_NOW/PREPARE cells with ≥50 treatable ha are allocated.
+
+## CI gate
+
+```
+jaradgate gate --baseline B.json --candidate C.json
+  [--max-gate-drop N] [--max-p-upper-drop-pp X]
+  [--max-treated-drop-pct Y] [--allow-protective-change]
+  [--format text|json]
+```
+
+Scenario files wrap an assessment input: `{"input": {...},
+"no_safety": false}`. Exit 0 = PASS, 1 = FAIL (named violations),
+3 = scenario refused. Only `no_safety` / `teams` /
+`pesticide_litres` / `horizon_days` may differ between baseline and
+candidate (plus the free-text `_note`): observations, `as_of`, and —
+since 0.7.0 — the physical assumptions `rate_l_per_ha` /
+`ha_per_team_day` are scenario identity, compared by effective value
+(spelling out a default passes), and unknown input keys are refused
+by name instead of silently falling back to defaults. Changing a
+dose/throughput assumption means regenerating the baseline.
