@@ -23,9 +23,7 @@ explicitly still passes, because effective values are compared.
 """
 from __future__ import annotations
 
-import json
-
-from .contracts import ObservationContractError
+from .contracts import ObservationContractError, strict_json_loads
 
 _KEYS = {"input", "no_safety"}
 _RANK = {"WATCH": 0, "SURVEY": 1, "PREPARE": 2, "TREAT_NOW": 3}
@@ -64,14 +62,14 @@ def _check_assumption_identity(base, cand):
 
 def load_scenario(path):
     try:
-        with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
+        with open(path, "rb") as fh:
+            # 0.8.0 text door: duplicate keys / NaN / overflow /
+            # oversized / deep / invalid UTF-8 refused by name.
+            data = strict_json_loads(fh.read(),
+                                     source=f"scenario {path}")
     except FileNotFoundError:
         raise ObservationContractError(
             f"scenario file not found: {path}") from None
-    except json.JSONDecodeError as exc:
-        raise ObservationContractError(
-            f"scenario {path}: invalid JSON ({exc})") from None
     except OSError as exc:
         raise ObservationContractError(
             f"scenario {path}: cannot read ({exc.strerror or exc})") from None

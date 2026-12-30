@@ -17,6 +17,7 @@ import json
 import math
 import os
 
+from .contracts import ObservationContractError, strict_json_loads
 from .features import FEATURES
 
 _PATH = os.path.join(os.path.dirname(__file__), "data", "model.json")
@@ -97,8 +98,13 @@ def load_model(path=None):
     global _cache
     if path is None and _cache is not None:
         return _cache
-    with open(path or _PATH, encoding="utf-8") as fh:
-        model = json.load(fh)
+    with open(path or _PATH, "rb") as fh:
+        try:
+            # 0.8.0 text door, before schema/checksum validation.
+            model = strict_json_loads(fh.read(),
+                                      source="model artifact")
+        except ObservationContractError as exc:
+            raise ModelContractError(str(exc)) from None
     validate_model(model)
     _validated_ids.add(id(model))
     if path is None:

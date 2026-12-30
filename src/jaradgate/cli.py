@@ -15,7 +15,8 @@ import json
 import sys
 
 from .allocate import AllocationInputError, qafza_allocate
-from .contracts import ObservationContractError, validate_payload
+from .contracts import (ObservationContractError, strict_json_loads,
+                        validate_payload)
 from .features import cell_key, derive
 from .model import (ModelContractError, load_model,
                     model_fingerprint, predict_proba, safety_upper)
@@ -134,10 +135,15 @@ def main(argv=None):
             print("gate: PASS" if result["passed"] else "gate: FAIL")
         return 0 if result["passed"] else 1
     try:
-        with open(args.input, encoding="utf-8") as fh:
-            payload = json.load(fh)
-    except (OSError, json.JSONDecodeError) as exc:
+        with open(args.input, "rb") as fh:
+            # 0.8.0 text door: duplicate keys / NaN / overflow /
+            # oversized / deep / invalid UTF-8 refused by name.
+            payload = strict_json_loads(fh.read(), source="input")
+    except OSError as exc:
         print(f"jaradgate: cannot read input: {exc}", file=sys.stderr)
+        return 2
+    except ObservationContractError as exc:
+        print(f"jaradgate: refusing input text: {exc}", file=sys.stderr)
         return 2
     try:
         result = assess(payload, use_safety=not args.no_safety)
