@@ -67,3 +67,18 @@ Probability/largest-area policies choose few huge cells and strand
 regions (coverage 0.11–0.16). Captured share is same-cell future
 area; prevented fledging landing elsewhere is not credited, which
 penalises urgency — it still earns +0.029.
+
+## Text door (0.8.0)
+The parsed-dict contracts (0.3.0–0.7.0) never saw the raw text: all
+three JSON doors used plain `json.load`, so duplicate keys resolved
+silently last-wins. On unmodified 0.7.0 (Yemen/Red Sea FAO example
+control treated_ha 4480, cells_allocated 2, max p_upper 0.8851),
+duplicate teams 4-then-1 cut treated_ha to 1120 with exit 0 and
+duplicate pesticide_litres 6000-then-1500 cut it to 2000;
+NaN/Infinity/1e999 in `_`-metadata scored, and oversized/deep/
+invalid-UTF-8 text crashed unnamed. 0.8.0 decodes every text door
+strictly (duplicates at any depth, non-finite constants, overflow,
+>30-digit integers, >100 nesting, invalid UTF-8, lone surrogates
+refused by name); bars B1–B5 pass with valid controls byte-identical
+to 0.7.0. Headline metrics unchanged, not re-run. Reproduce:
+`scripts/text_door_benchmark.py` → `docs/text-door.json`.

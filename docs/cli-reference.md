@@ -40,6 +40,15 @@ Cells need ≥3 observations in the prior 42 days with the newest
 TREAT_NOW ≥0.55, PREPARE ≥0.35, SURVEY ≥0.18, else WATCH.
 Only TREAT_NOW/PREPARE cells with ≥50 treatable ha are allocated.
 
+## Text door (0.8.0)
+
+Every JSON file the tool reads (assess input, gate scenarios, model
+artifact) is decoded strictly — duplicate keys at any depth
+(identical values too), `NaN`/`Infinity` constants, float overflow
+(`1e999`), integers over 30 digits, nesting over 100, invalid UTF-8
+and lone surrogates are refused by name before scoring (assess exit
+2; gate/model exit 3). Measured: `docs/text-door.json`.
+
 ## CI gate
 
 ```
