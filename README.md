@@ -217,6 +217,38 @@ allocation code touched (`docs/assumption-identity.json`).
 
 ![Assumption-identity benchmark (PIL rendering of real benchmark output)](docs/screenshots/09-assumption-identity.png)
 
+## 0.8.0 — text door
+
+Every contract above validates an already-parsed dict, but the three
+JSON text doors — assess input, gate scenarios, model artifact — used
+plain `json.load`, so a file could say two things and only the last
+was scored. Measured live on unmodified 0.7.0 (Yemen/Red Sea FAO
+example control treated_ha 4480, cells_allocated 2, max p_upper
+0.8851): a duplicate `teams` 4-then-1 (also via an escaped key)
+silently cut treated_ha to 1120 with exit 0, duplicate
+`pesticide_litres` 6000-then-1500 cut it to 2000, and a nested
+duplicate observation `area_ha` changed the output; `NaN`/`Infinity`/
+`1e999` in `_`-metadata scored; a 5000-digit integer, depth-10000
+nesting, invalid UTF-8 and a lone surrogate each crashed with an
+unnamed traceback; a gate candidate with duplicate `no_safety`
+true-then-false **passed**; `model.json` with duplicate
+`safety_kappa` 1.0-then-shipped loaded (the checksum sees only the
+parsed dict). Now all three doors decode strictly: duplicate keys at
+any depth, `NaN`/`Infinity` constants, float overflow, integers over
+30 digits, nesting over 100, invalid UTF-8 and lone surrogates are
+refused by name before any contract or scoring (assess exit 2,
+gate/model exit 3 — the existing conventions). All five
+pre-registered bars pass and valid controls are byte-identical to
+0.7.0 (example assess and gate stdout sha256 unchanged). Declared
+residuals: identical-value duplicates are refused too (the text is
+ambiguous even when both copies agree); dict-API callers bypass the
+text door by construction, with the parsed-dict contracts still
+applying; the digit/depth limits apply inside `_`-metadata too.
+Headline metrics unchanged, not re-run. Protocol:
+`scripts/text_door_benchmark.py` → `docs/text-door.json`.
+
+![Text door: duplicate teams and NaN refused by name, bars B1-B5 (PIL rendering of real benchmark output)](docs/screenshots/10-text-door.png)
+
 ## Quick start
 
 ```bash

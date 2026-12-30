@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.8.0 — 2026-12-30
+- Text door: the three JSON text doors (assess input, gate scenarios,
+  model artifact) now decode strictly instead of plain `json.load` —
+  duplicate keys at any depth (incl. escaped-key and identical-value
+  duplicates), `NaN`/`Infinity`/`-Infinity` constants, float overflow
+  (`1e999`), integers over 30 digits, nesting over 100, invalid UTF-8
+  and lone surrogates are refused by name before any contract or
+  scoring (assess exit 2, gate/model exit 3, existing conventions).
+  Measured live on unmodified 0.7.0 with the Yemen/Red Sea FAO example
+  (control treated_ha 4480, cells_allocated 2, max p_upper 0.8851):
+  duplicate teams 4-then-1 cut treated_ha to 1120 exit 0, duplicate
+  pesticide_litres 6000-then-1500 cut it to 2000, NaN/Infinity/1e999
+  in `_`-metadata scored, 5000-digit integer / depth-10000 nesting /
+  invalid UTF-8 / lone surrogate crashed with unnamed tracebacks,
+  gate candidate with duplicate `no_safety` true-then-false passed,
+  model.json with duplicate `safety_kappa` 1.0-then-shipped loaded.
+  After: pre-registered bars B1-B5 all pass (assess duplicates,
+  assess constants/oversized/deep/UTF-8, gate door, model door,
+  controls byte-identical to 0.7.0 by stdout sha256). Residuals
+  declared: identical-value duplicates refused; dict-API callers
+  bypass the text door (parsed-dict contracts still apply);
+  digit/depth limits apply inside `_`-metadata too. Headline metrics
+  unchanged, not re-run. scripts/text_door_benchmark.py +
+  docs/text-door.json; 5 new tests (44 total).
+
 ## 0.7.0 — 2026-12-30
 - Gate assumption identity: the CI gate now enforces its own promise
   that only no_safety/teams/pesticide_litres/horizon_days may differ.
