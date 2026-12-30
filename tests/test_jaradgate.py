@@ -392,5 +392,76 @@ class TestCiGate(unittest.TestCase):
                                           cand)["passed"])
 
 
+class TestTextDoor(unittest.TestCase):
+    # 0.8.0: the three JSON text doors decode strictly; on 0.7.0 a
+    # duplicate "teams" 4-then-1 silently cut treated_ha 4480 -> 1120
+    # on the real example with exit 0 (docs/text-door.json).
+    def _tmp(self, data):
+        import tempfile
+        with tempfile.NamedTemporaryFile(
+                "wb", suffix=".json", delete=False) as fh:
+            fh.write(data if isinstance(data, bytes)
+                     else data.encode())
+            return fh.name
+
+    def _example(self):
+        path = os.path.join(os.path.dirname(__file__), "..", "examples",
+                            "yemen-red-sea-2020-02-15.json")
+        return open(path, encoding="utf-8").read()
+
+    def test_duplicate_teams_refused_exit_2(self):
+        text = self._example().replace(
+            '"teams": 4', '"teams": 4, "teams": 1', 1)
+        self.assertEqual(main(["assess", self._tmp(text), "--json"]), 2)
+        escaped = self._example().replace(
+            '"teams": 4', '"teams": 4, "\\u0074eams": 1', 1)
+        self.assertEqual(main(["assess", self._tmp(escaped)]), 2)
+        identical = self._example().replace(
+            '"teams": 4', '"teams": 4, "teams": 4', 1)
+        self.assertEqual(main(["assess", self._tmp(identical)]), 2)
+
+    def test_constants_oversized_deep_utf8_surrogate_exit_2(self):
+        ex = self._example()
+        cases = [
+            ex.replace('"as_of"', '"_probe": NaN, "as_of"', 1),
+            ex.replace('"as_of"', '"_probe": 1e999, "as_of"', 1),
+            ex.replace('"as_of"', '"_probe": ' + "9" * 5000 +
+                       ', "as_of"', 1),
+            ex.replace('"as_of"', '"_probe": ' + "[" * 101 + "]" * 101 +
+                       ', "as_of"', 1),
+            ex.replace('"Al-Dekeya"', '"Al-Dekeya \\ud800"', 1),
+            b'{"observations": [{"location": "X\xff"}]}',
+        ]
+        for data in cases:
+            self.assertEqual(main(["assess", self._tmp(data)]), 2)
+
+    def test_gate_duplicate_no_safety_refused_exit_3(self):
+        base = os.path.join(os.path.dirname(__file__), "..", "examples",
+                            "ci-gate", "baseline.json")
+        cand = open(base, encoding="utf-8").read().rstrip()[:-1] + \
+            ', "no_safety": true, "no_safety": false}'
+        self.assertEqual(main(["gate", "--baseline", base,
+                               "--candidate", self._tmp(cand)]), 3)
+
+    def test_model_duplicate_kappa_refused_by_name(self):
+        path = os.path.join(os.path.dirname(__file__), "..", "src",
+                            "jaradgate", "data", "model.json")
+        text = open(path, encoding="utf-8").read().replace(
+            '"safety_kappa": 1.2000000000000002',
+            '"safety_kappa": 1.0, "safety_kappa": 1.2000000000000002')
+        with self.assertRaises(ModelContractError) as ctx:
+            load_model(self._tmp(text))
+        self.assertIn("duplicate key", str(ctx.exception))
+        with self.assertRaises(ModelContractError):
+            load_model(self._tmp(b'{"x": "\xff"}'))
+
+    def test_valid_text_still_accepted(self):
+        ex = self._example().replace(
+            '"as_of"',
+            '"_probe": {"deep": ' + "[" * 50 + "1" + "]" * 50 +
+            ', "n": ' + "9" * 30 + '}, "as_of"', 1)
+        self.assertEqual(main(["assess", self._tmp(ex), "--json"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
